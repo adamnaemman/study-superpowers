@@ -92,9 +92,25 @@ that make it possible (verified in Hermes 1.1.1):
 - `ctx.inject_message()` — put a message back into the session (the clicked
   answer)
 
-### B. Where the pet UI runs — deferred to Sprint 1 research
+Probe result (task 1.4, `spikes/bridge-probe/README.md`): all four hooks fire
+with the payloads above; `ctx.inject_message()` is accepted but the CLI queues
+it as the **next input** (AutomaticPrompt), not spliced into the current turn —
+Sprint 3 designs the quiz round trip around that.
 
-Candidates (size figures are estimates; sprint 1 measures them):
+### B. Where the pet UI runs — decided: Flutter Windows (Skia) — task 1.5
+
+**Decided (task 1.5, 29 Dec 2026): Flutter Windows desktop (Flutter 3.47.9,
+Skia renderer)** — `window_manager` + `flutter_acrylic` for the transparent
+frameless window, Impeller disabled in `windows/runner/main.cpp`
+(`ImpellerSwitch::Disabled`). Chosen by the rule written before the spikes
+(*the lightest candidate that passes the spike acceptance*): Flutter passed
+(27.6 MB, 0.43 s, transparent on Skia) and is lighter than the other passing
+candidate, PySide6 (238 MB, 0.84 s). Wails failed transparency. Numbers, risks,
+fallback (PySide6) and limits:
+`docs/superpowers/specs/2026-12-29-study-pet-stack-decision.md`.
+
+Candidates considered in the Sprint 1 research (size figures are estimates;
+the spikes measured the top three):
 
 1. **Python + PySide6 (Qt)**, plugin runs a small localhost HTTP bridge. Same
    language as the plugin; frameless, transparent, always-on-top window works
@@ -125,6 +141,9 @@ question with four buttons, measuring time-to-first-window, build size and
 install steps; plus a test of the Hermes bridge half (question → pet → answer
 → agent), and a short comparison with a decision. **Default if the research
 is inconclusive: the lightest candidate that passes the spike.**
+**Result (task 1.5):** PySide6 and Flutter passed (Flutter lighter and
+faster), Wails failed transparency → **Flutter** chosen; see
+`2026-12-29-study-pet-stack-decision.md`.
 
 ### C. How a question reaches the pet — decided (shape)
 
@@ -143,7 +162,7 @@ the pet is the presentation and input surface.
 
 ### Components
 
-1. **Pet app** (winning stack from sprint 1)
+1. **Pet app** (Flutter Windows — see `2026-12-29-study-pet-stack-decision.md`)
    - Always-on-top, transparent, frameless window, draggable, does not steal
      focus on show.
    - **Resident**: runs the whole time the desktop is on, with a tray icon
@@ -213,9 +232,10 @@ the pet is the presentation and input surface.
 
 ## Risks
 
-- Hermes hook behaviour in CLI vs gateway, streaming output on
-  `transform_llm_output`, and `inject_message` delivery timing — sprint 1
-  tests the riskiest half first.
-- Qt transparent/always-on-top windows on Windows have quirks — covered by the
-  sprint 1 spike.
+- Hermes hooks — probed in 1.4: hooks fire; `inject_message` is queued as the
+  next CLI input (not same-turn). Remaining: interactive display per surface,
+  same-turn injection if the round trip needs it — Sprint 3.
+- Flutter transparent window depends on the Skia renderer (Impeller opt-out,
+  which Flutter says it will remove) — pin Flutter 3.47.9, re-test on upgrade,
+  fallback PySide6 (see stack decision).
 - 14 weeks part-time, solo: scope of M1 is deliberately narrow.
