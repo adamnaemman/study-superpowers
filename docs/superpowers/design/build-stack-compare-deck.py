@@ -76,20 +76,20 @@ def footer(s):
 
 # ------------------------------------------------------------------ deck ----
 add("file.new", {"size": [960, 540], "blank": True})
-add("file.properties", {"title": "Study Pet — stack comparison (draft v0)",
-                        "subject": "Sprint 1 · task 1.5 (early draft)",
+add("file.properties", {"title": "Study Pet — stack comparison (final, task 1.5)",
+                        "subject": "Sprint 1 · task 1.5 — comparison + decision",
                         "author": "Adam & collaborator",
-                        "comments": "Draft v0 — numbers for Wails / Flutter pending spikes 1.2 / 1.3"})
+                        "comments": "Decision: Flutter Windows (Skia renderer). Numbers from spikes 1.1-1.3."})
 
 # slide 1 — title
 add("slide.new", {"layout": "blank"})
 rect(0, 0, 14, 540, fill=INDIGO, radius=False)
 text(72, 118, 700, 24, "STUDY PET  ·  SPRINT 1  ·  TASK 1.5", 12, INDIGO, bold=True, font=MONO)
 text(72, 150, 800, 150, "Pilih stack untuk\npet window", 56, INK, bold=True)
-text(72, 318, 800, 30, "Perbandingan awal: PySide6 · Wails · Flutter Windows", 20, MUTED)
-text(72, 356, 800, 22, "DRAFT v0 — penilaian awal sebelum spike 1.2 / 1.3 siap", 12, AMBER, bold=True)
+text(72, 318, 540, 30, "Perbandingan + keputusan: 3 calon → 1 pilihan", 20, MUTED)
+text(72, 356, 800, 22, "KEPUTUSAN: Flutter Windows — Skia renderer", 12, GREEN, bold=True)
 text(72, 478, 800, 20, "Adam & collaborator  ·  29 Dec 2026  ·  DeckCraft", 10, FAINT, font=MONO)
-add("slide.notes", {"text": "Draft v0 of the task 1.5 stack comparison — prepared before the Wails (1.2) and Flutter (1.3) spikes.", "index": 0})
+add("slide.notes", {"text": "Task 1.5 final: comparison with measured numbers from spikes 1.1-1.3 and the stack decision — Flutter Windows (Skia renderer).", "index": 0})
 
 # right teaser cards
 for i, (name, sub) in enumerate([("PySide6", "Qt 6 · Python"),
@@ -133,10 +133,10 @@ cands = [
      "✓ DIUKUR — 0.84 s · 238 MB", GREEN),
     ("Wails v2", "Go + WebView2",
      "UI dalam HTML/CSS (web)\nWebView2 sedia ada di Win 11\nGo + Wails CLI + build\nTray: API tray Go",
-     "BELUM DIUJI — task 1.2", AMBER),
+     "PARTIAL — 11.8 MB · transparent ✗", AMBER),
     ("Flutter Windows", "Dart",
      "Widget Flutter — familiar FYP\nPerlu Flutter SDK (besar)\nTransparency: window_manager\nTray: tray_manager",
-     "BELUM DIUJI — task 1.3", AMBER),
+     "✓ VALIDATED — 0.43 s · 27.6 MB", GREEN),
 ]
 for i, (name, sub, bullets, status, stc) in enumerate(cands):
     x = 56 + i * 290
@@ -180,19 +180,20 @@ text(56, 452, 848, 40,
 footer("Contoh = bukti kualitatif, bukan ukuran spike kita · sumber: README GitHub (Dec 2026)")
 add("slide.notes", {"text": "Prior art only: proves desktop pets are a solved shape with webview (Tauri ~ Wails) and native stacks. These are NOT candidates in the table; the decision still comes from the 1.1-1.3 spikes.", "index": 3})
 
-# slide 4 — comparison table
+# slide 5 — comparison table (final numbers)
 add("slide.new", {"layout": "blank"})
 kicker("PERBANDINGAN", "05")
-title("Jadual perbandingan — draft v0")
+title("Jadual perbandingan — angka sebenar")
 rows = [
     ["Kriteria", "PySide6", "Wails", "Flutter"],
-    ["Masa ke window pertama", "0.84 s (diukur)", "belum — 1.2", "belum — 1.3"],
-    ["Saiz install", "238 MB (Essentials)", "belum — 1.2", "belum — 1.3"],
-    ["Transparent + frameless", "lulus — diuji", "dijangka (flag)", "risiko — hack"],
-    ["Selalu atas", "lulus — diuji", "dijangka", "dijangka"],
-    ["Toolchain", "Python + pip", "Go + Wails CLI", "Flutter SDK"],
+    ["Masa ke window pertama", "0.84 s", "0.36–0.44 s (UI)", "0.43 s"],
+    ["Saiz", "238 MB venv", "11.8 MB exe", "27.6 MB"],
+    ["Transparent + frameless", "✓ lulus", "✗ gagal (#0C0C0C)", "✓ Skia sahaja"],
+    ["Selalu atas", "✓ diuji", "✓ (bit 0x8)", "✓ diuji"],
+    ["Toolchain", "Python + pip", "Go + Wails CLI", "Flutter + VS + DevMode"],
     ["Pengalaman sedia ada", "asas Python", "tiada", "FYP: Flutter"],
-    ["Risiko utama", "700 MB penuh", "ACL, toolchain Go", "transparency gagal"],
+    ["Risiko utama", "700 MB penuh", "transparency", "opt-out Impeller"],
+    ["Lulus acceptance", "✓", "✗", "✓ bersyarat"],
 ]
 add("insert.table", {"rows": len(rows), "cols": 4, "rect": [56, 122, 848, 352]})
 for r, row in enumerate(rows):
@@ -207,7 +208,7 @@ add("table.columnWidth", {"col": 0, "width": 272})
 for c in range(1, 4):
     add("table.columnWidth", {"col": c, "width": 192})
 # all cells: font + size
-add("table.selectCells", {"from": [0, 0], "to": [7, 3]})
+add("table.selectCells", {"from": [0, 0], "to": [8, 3]})
 add("format.font", {"family": HEAD})
 add("format.size", {"size": 12})
 # header: white bold on indigo
@@ -216,11 +217,13 @@ add("table.selectCells", {"from": [0, 0], "to": [0, 3]})
 add("format.color", {"color": "#FFFFFF"})
 add("format.bold", {"on": True})
 add("format.size", {"size": 12})
-# highlight PySide6 column (measured) in light indigo
-add("table.cellFill", {"color": "#EEF0FE",
-                       "cells": [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1]]})
-footer("belum = belum diukur dalam spike, bukan gagal · angka PySide6: spike 1.1 (0.84 s · 238 MB PySide6-Essentials)")
-add("slide.notes", {"text": "Rows to re-measure in 1.2 / 1.3: time to first window and install size. 'belum' = not measured yet, not failed.", "index": 4})
+# winner column (Flutter) tinted; "Lulus acceptance" row bold
+add("table.cellFill", {"color": "#E8F7EF",
+                       "cells": [[1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3]]})
+add("table.selectCells", {"from": [8, 0], "to": [8, 3]})
+add("format.bold", {"on": True})
+footer("Sumber: spikes/*/README.md (1.1–1.3) · Wails: transparent gagal · Flutter: lulus dengan Skia (ImpellerSwitch::Disabled)")
+add("slide.notes", {"text": "All numbers are measured in spikes 1.1-1.3. Flutter = lightest passing candidate; Wails fails transparency; PySide6 passes but 238 MB.", "index": 4})
 
 # slide 5 — decision rule
 add("slide.new", {"layout": "blank"})
@@ -238,24 +241,47 @@ text(56, 384, 848, 60, "Peraturan ditulis sebelum spike: keputusan ikut ukuran, 
 footer("Rujuk: plan 2026-12-29-study-pet-plan.md · task 1.5")
 add("slide.notes", {"text": "Decision rule from the plan task 1.5: the lightest candidate that passes the acceptance spike.", "index": 5})
 
-# slide 6 — status & next steps
+# slide 7 — the decision
 add("slide.new", {"layout": "blank"})
-kicker("STATUS", "07")
-title("Status & langkah seterusnya")
+kicker("KEPUTUSAN", "07")
+title("Keputusan: Flutter Windows — Skia renderer")
+stats = [("27.6 MB", "release vs 238 MB PySide6"),
+         ("0.43 s", "window pertama vs 0.84 s"),
+         ("✓ Skia", "transparent — opt-out Impeller")]
+for i, (big, small) in enumerate(stats):
+    x = 56 + i * 290
+    rect(x, 122, 268, 88, fill=CARD, line=EDGE)
+    text(x + 18, 132, 232, 34, big, 26, INK, bold=True)
+    text(x + 18, 172, 232, 20, small, 10.5, MUTED, font=MONO)
+text(56, 232, 848, 22, "Kenapa:", 13, MUTED, bold=True)
+reasons = ("• Lulus acceptance: transparent + selalu atas + 4 butang klik\n"
+           "• Paling ringan yang lulus: 27.6 MB vs 238 MB (PySide6); Wails 11.8 MB tapi transparent gagal\n"
+           "• Paling pantas: 0.43 s vs 0.84 s\n"
+           "• Dah biasa: Flutter dari FYP — curve rendah")
+text(56, 262, 848, 110, reasons, 12.5, INK, para={"spaceAfter": 4, "lineSpacing": 1.1})
+text(56, 392, 848, 56, "Risiko: Flutter akan buang opt-out Impeller → pin Flutter 3.47.9, uji bila upgrade. Fallback: PySide6 (lulus, 238 MB).", 11.5, AMBER, bold=True)
+footer("Rujuk: docs/superpowers/specs/2026-12-29-study-pet-stack-decision.md")
+add("slide.notes", {"text": "Decision follows the rule written in the plan: the lightest candidate that passes the acceptance spike. Flutter passes with the Skia opt-out; risk tracked: pin Flutter 3.47.9, fallback PySide6.", "index": 6})
+
+# slide 8 — sprint 1 status
+add("slide.new", {"layout": "blank"})
+kicker("STATUS SPRINT 1", "08")
+title("Sprint 1 riset — semua siap")
 steps = [
-    ("1.1", "PySide6", "Siap — 0.84 s · 238 MB (Essentials)", GREEN),
-    ("1.2", "Wails", "Belum mula — ukur macam 1.1", AMBER),
-    ("1.3", "Flutter", "Belum mula — ukur macam 1.1", AMBER),
-    ("1.5", "Keputusan", "Ganti angka sebenar → stack-decision.md → design doc", INDIGO),
+    ("1.1", "PySide6", "Lulus — 0.84 s · 238 MB venv", GREEN),
+    ("1.2", "Wails", "PARTIAL — 11.8 MB · transparent gagal", AMBER),
+    ("1.3", "Flutter", "VALIDATED — 0.43 s · 27.6 MB (Skia)", GREEN),
+    ("1.4", "Bridge probe", "Hooks ✓ · inject = giliran input seterusnya", GREEN),
+    ("1.5", "Keputusan", "Flutter Windows dipilih → stack-decision.md + design doc", INDIGO),
 ]
 for i, (tid, name, note, col) in enumerate(steps):
-    y = 130 + i * 72
-    rect(56, y, 848, 58, fill=CARD, line=EDGE)
-    text(72, y + 16, 46, 24, tid, 14, INDIGO, bold=True, font=MONO)
-    text(124, y + 14, 200, 26, name, 16, INK, bold=True)
-    text(330, y + 16, 560, 24, note, 12, col)
-footer("Draft v0 · 'dijangka' & 'risiko' dalam jadual akan diganti dengan angka spike sebenar")
-add("slide.notes", {"text": "Next: run 1.2 Wails and 1.3 Flutter, then update this table with real numbers and write the stack-decision doc.", "index": 6})
+    y = 130 + i * 68
+    rect(56, y, 848, 56, fill=CARD, line=EDGE)
+    text(72, y + 15, 46, 24, tid, 14, INDIGO, bold=True, font=MONO)
+    text(124, y + 13, 200, 26, name, 15, INK, bold=True)
+    text(330, y + 15, 560, 24, note, 12, col)
+footer("Seterusnya: Sprint 2 — bridge skeleton (state module, HTTP server, wire into plugin)")
+add("slide.notes", {"text": "Sprint 1 research complete: all four probe/spike tasks done and the stack decision written. Sprint 2 starts the bridge skeleton.", "index": 7})
 
 out = "deck.cmds"
 with open(out, "w", encoding="utf-8", newline="\n") as f:
